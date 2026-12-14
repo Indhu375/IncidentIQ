@@ -1,74 +1,124 @@
 # IncidentIQ – Incident Management & Postmortem Tracker
 
-IncidentIQ is a MERN stack web application designed to help engineering teams record, track, and analyze production incidents. It provides a centralized platform to manage incident lifecycles, document root causes, maintain investigation timelines, and track corrective action items.
+IncidentIQ is a MERN stack web application designed to help engineering teams record, track, investigate, and resolve production incidents. It provides a centralized platform for managing incident details, monitoring severity and status, maintaining investigation timelines, and tracking post-incident action items.
 
 ## Features
 
-- **Incident Management:** Create, view, update, and delete incidents.
-- **Dashboard Analytics:** View incident statistics, severity distribution, status distribution, and average resolution time.
-- **Search and Filtering:** Search incidents and filter them by severity and status.
-- **Incident Timeline:** Record investigation events and updates.
-- **Root Cause Analysis:** Document the underlying cause and resolution of incidents.
-- **Action Item Tracking:** Create and update corrective action items with owners, priorities, due dates, and completion status.
-- **Responsive Interface:** Dark-themed dashboard with responsive navigation and reusable UI components.
-- **Input Validation and Error Handling:** Handle invalid requests and provide appropriate API responses.
+### Dashboard
+- View total incidents and incident counts by status.
+- Visualize incident severity distribution.
+- View recent incidents.
+- Monitor average incident resolution time.
 
-## Technology Stack
+### Incident Management
+- Create, view, update, and delete incidents.
+- Assign severity levels: P1, P2, P3, and P4.
+- Track incident statuses: Open, Investigating, Resolved, and Closed.
+- Record affected environments: Production, Staging, and Development.
+- Assign incidents to team members.
+- Search incidents and filter by severity and status.
+
+### Incident Investigation
+- Maintain a chronological incident timeline.
+- Record investigation updates and responsible team members.
+- Document root causes and resolutions.
+
+### Action Item Tracking
+- Create action items for incidents.
+- Assign owners and priorities.
+- Set due dates.
+- Track action-item completion status.
+
+### User Experience
+- Responsive dashboard and navigation.
+- Reusable UI components.
+- Form validation and error handling.
+- Loading, empty, and error states.
+- Toast notifications and confirmation dialogs.
+
+## Tech Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React, Vite, Tailwind CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| API Communication | Axios, REST API |
+| Routing | React Router |
+| API Communication | Axios |
 | Charts | Recharts |
+| Icons | Lucide React |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
 | Testing | Jest, Supertest |
-| Development Tools | VS Code, Code0 |
+| AI Development Tool | Frigga CodeZero |
 
-## Project Structure
+## Project Architecture
 
 ```text
 IncidentIQ/
+│
 ├── client/
-│   └── src/
-│       ├── api/
-│       ├── components/
-│       ├── constants/
-│       ├── context/
-│       ├── pages/
-│       └── utils/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── package.json
 │
 ├── server/
 │   ├── src/
 │   │   ├── config/
+│   │   │   └── db.js
 │   │   ├── controllers/
+│   │   │   └── incidentController.js
+│   │   ├── middleware/
 │   │   ├── models/
+│   │   │   └── Incident.js
 │   │   ├── routes/
+│   │   │   └── incidentRoutes.js
+│   │   ├── utils/
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── tests/
-│   ├── .env.example
+│   │   └── incident.test.js
 │   └── package.json
 │
+├── screenshots/
 ├── .gitignore
 └── README.md
 ```
 
 ## Application Architecture
 
-1. The React frontend provides the user interface for incident management.
+IncidentIQ follows a client-server architecture.
+
+1. The React frontend provides the dashboard and incident management interface.
 2. Axios sends HTTP requests to the Express REST API.
 3. Express routes direct requests to the appropriate controller functions.
-4. Controllers perform operations using Mongoose models.
-5. MongoDB stores incident records, timelines, and action items.
-6. API responses are returned to the frontend and displayed in the application.
+4. Controllers perform business logic and interact with MongoDB through Mongoose.
+5. MongoDB stores incident information, investigation timelines, and action items.
+6. The API returns responses to the frontend, which updates the interface.
+
+## Database Model
+
+The Incident model stores:
+
+- Incident title and description
+- Severity and status
+- Assigned team member
+- Environment
+- Start and resolution dates
+- Investigation timeline entries
+- Root cause and resolution details
+- Action items, including owner, priority, due date, and completion status
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js and npm
-- MongoDB Atlas account or a local MongoDB instance
+- MongoDB Atlas account or a MongoDB instance
 - Git
 
 ### 1. Clone the repository
@@ -78,23 +128,21 @@ git clone https://github.com/Indhu375/IncidentIQ.git
 cd IncidentIQ
 ```
 
-### 2. Configure the backend
+### 2. Set up the backend
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` folder using `.env.example` as a reference.
-
-Configure:
+Create a `.env` file inside the `server` directory:
 
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 ```
 
-### 3. Start the backend
+Start the backend:
 
 ```bash
 npm run dev
@@ -102,9 +150,11 @@ npm run dev
 
 The backend runs at:
 
-`http://localhost:5000`
+```text
+http://localhost:5000
+```
 
-### 4. Configure and start the frontend
+### 3. Set up the frontend
 
 Open another terminal:
 
@@ -116,7 +166,9 @@ npm run dev
 
 The frontend runs at:
 
-`http://localhost:5173`
+```text
+http://localhost:5173
+```
 
 ## API Endpoints
 
@@ -124,49 +176,112 @@ Base URL: `http://localhost:5000/api/incidents`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Retrieve all incidents |
+| GET | `/` | Retrieve incidents |
+| GET | `/dashboard/stats` | Retrieve dashboard statistics |
+| GET | `/:id` | Retrieve a specific incident |
 | POST | `/` | Create an incident |
-| GET | `/:id` | Retrieve an incident by ID |
 | PUT | `/:id` | Update an incident |
 | DELETE | `/:id` | Delete an incident |
-| POST | `/:id/timeline` | Add a timeline event |
+| POST | `/:id/timeline` | Add a timeline entry |
 | POST | `/:id/action-items` | Add an action item |
 | PUT | `/:id/action-items/:actionItemId` | Update an action item |
-| GET | `/dashboard/stats` | Retrieve dashboard statistics |
+
+The incident listing endpoint supports search, severity filtering, and status filtering.
 
 ## Testing
 
-Backend API tests are implemented using Jest and Supertest.
+The backend uses Jest and Supertest for API testing.
 
-Run the test suite:
+Run the tests:
 
 ```bash
 cd server
 npm test
 ```
 
-**Current verified result:** 10 backend API tests passing.
+The test suite contains 10 tests covering:
 
-## AI-Assisted Development – Code0
+- Health endpoint
+- Incident creation
+- Incident retrieval
+- Incident updates
+- Incident deletion
+- Invalid incident ID handling
+- Timeline entry creation
+- Action-item creation
+- Action-item updates
+- Dashboard statistics
 
-Code0 was used as a development assistance tool during the project. Its suggestions were reviewed and independently verified before being accepted.
+**Verified result:** All 10 backend tests passed.
 
-Development activities completed so far:
+The frontend was also checked using ESLint and a production build.
 
-1. **Architecture Analysis:** Used Code0 to examine the frontend and backend project structure and understand the application data flow. Independently verified the actual database configuration path.
-2. **Backend Controller Review:** Used Code0 to review incident controller logic and identify potential validation and error-handling improvements. Independently checked its suggestions, including verifying Mongoose subdocument lookup behavior, and corrected the action-item update validation.
+## Screenshots
 
-Additional Code0 development activities will be documented here after they are completed and independently verified.
+The following screenshots demonstrate the application's main workflows.
+
+### Dashboard
+
+![IncidentIQ Dashboard](screenshots/dashboard.png)
+
+### Incident List
+
+![Incident List](screenshots/incidents1.png)
+
+![Incident List](screenshots/incidents2.png)
+
+### Create Incident
+
+![Create Incident](screenshots/create-incident.png)
+
+### Searching
+
+![Incident Details](screenshots/find1.png)
+
+![Incident Details](screenshots/find2.png)
+
+### Incident Timeline and Action Items
+
+![Incident Timeline and Action Items](screenshots/timeline-action.png)
+
+
+## AI-Assisted Development – CodeZero
+
+Frigga CodeZero was used as an AI-assisted development tool during repository analysis and code review. Its suggestions were independently checked against the actual implementation.
+
+### Activity 1 – Project Architecture Analysis
+- Used CodeZero to inspect the IncidentIQ repository structure and understand the frontend, backend, and database architecture.
+- Independently verified the source file locations and MongoDB connection configuration.
+
+### Activity 2 – Backend Controller Review
+- Used CodeZero to review backend controller functions and identify potential validation and error-handling improvements.
+- Independently verified the findings against the Mongoose model.
+- Corrected the action-item update validation allowlist to support the `completed` field.
+- Ran the Jest/Supertest suite and verified that all 10 tests passed.
+
+### Activity 3 – Frontend Code Review
+- Used CodeZero to review frontend API integration, component structure, state handling, and error handling.
+- Evaluated suggestions concerning pagination, error boundaries, and dashboard data-fetching optimization.
+- Independently reviewed the relevant frontend implementation and distinguished future improvements from confirmed issues.
 
 ## Current Limitations
 
-- The application uses request-based data fetching; it does not currently provide WebSocket-based live updates.
-- User authentication and role-based access control are not currently implemented.
+- Authentication and role-based access control are not implemented.
+- Live updates using WebSockets or Server-Sent Events are not implemented.
+- Incident listing does not currently include pagination.
+
+## Future Enhancements
+
+- User authentication and role-based permissions.
+- Pagination for large incident collections.
+- Real-time incident updates.
+- Advanced analytics and reporting.
+- Incident notification integration.
 
 ## Repository
 
-[GitHub – IncidentIQ](https://github.com/Indhu375/IncidentIQ)
+GitHub: https://github.com/Indhu375/IncidentIQ
 
 ---
 
-Developed as part of a MERN Stack Software Developer Intern assessment.
+**IncidentIQ** – Making incident investigation and postmortem tracking more organized.
